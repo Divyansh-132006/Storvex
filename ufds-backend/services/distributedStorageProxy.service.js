@@ -6,6 +6,7 @@ const responseHeaders = [
   "content-type",
   "content-length",
   "content-disposition",
+  "location",
   "x-content-type-options",
   "cache-control",
   "referrer-policy",

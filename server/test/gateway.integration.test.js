@@ -126,6 +126,21 @@ test("gateway proxies distributed files while preserving legacy GridFS access", 
   assert.equal(uploadResponse.status, 201, JSON.stringify(uploadBody));
   assert.ok(uploadBody.file.id);
 
+  const shareResponse = await fetch(
+    `${gatewayUrl}/api/files/${uploadBody.file.id}/shares`,
+    {
+      method: "POST",
+      headers: {
+        ...headersFor(token),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ expiresIn: "24h" }),
+    },
+  );
+  const shareBody = await shareResponse.json();
+  assert.equal(shareResponse.status, 201, JSON.stringify(shareBody));
+  assert.equal(shareResponse.headers.get("location"), shareBody.url);
+
   const directHeaders = headersFor(token);
   delete directHeaders["X-Internal-Service-Token"];
   const directRequest = await fetch(

@@ -661,6 +661,7 @@ test("share links download without a user JWT and store only a token hash", asyn
   const { body: uploaded, as: ownerId } = await upload(original);
   const { response: created, body } = await createShare(uploaded.file.id, ownerId);
   assert.equal(created.status, 201);
+  assert.equal(created.headers.get("location"), body.url);
   const tokenValue = new URL(body.url).pathname.split("/").pop();
   assert.match(tokenValue, /^[A-Za-z0-9_-]{43}$/);
 

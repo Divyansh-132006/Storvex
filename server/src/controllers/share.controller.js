@@ -19,9 +19,11 @@ function setPublicHeaders(res) {
 
 export async function create(req, res, next) {
   try {
+    const share = await createShareLink(req.user.id, req.params.id, req.body);
+    res.setHeader("Location", share.url);
     res.status(201).json({
       success: true,
-      ...(await createShareLink(req.user.id, req.params.id, req.body)),
+      ...share,
     });
   } catch (error) {
     next(error);

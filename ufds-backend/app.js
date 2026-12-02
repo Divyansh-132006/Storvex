@@ -25,6 +25,7 @@ app.use(
             callback(new Error("Origin not allowed"));
         },
         credentials: true,
+        exposedHeaders: ["Location"],
     })
 );
 app.use(express.json({

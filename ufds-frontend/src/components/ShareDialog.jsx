@@ -61,11 +61,30 @@ function ShareDialog({ file, onClose }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const data = await response.json();
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Unable to create link.");
+      if (!response.ok) {
+        let message = `Unable to create link (HTTP ${response.status}).`;
+        try {
+          const errorData = await response.json();
+          if (typeof errorData.message === "string") message = errorData.message;
+        } catch {
+          // Use the status-based message when the server error body is invalid JSON.
+        }
+        throw new Error(message);
       }
-      const shareUrl = new URL(data.url, window.location.origin);
+      let returnedUrl = response.headers.get("Location");
+      if (!returnedUrl) {
+        let data;
+        try {
+          data = await response.json();
+        } catch {
+          throw new Error("The server returned an invalid response while creating the share link.");
+        }
+        if (!data.success) {
+          throw new Error(data.message || "Unable to create link.");
+        }
+        returnedUrl = data.url;
+      }
+      const shareUrl = new URL(returnedUrl, window.location.origin);
       const sharePath = /^\/s\/([A-Za-z0-9_-]{43})\/?$/.exec(shareUrl.pathname);
       if (!sharePath) {
         throw new Error("The server did not return a valid share link.");
