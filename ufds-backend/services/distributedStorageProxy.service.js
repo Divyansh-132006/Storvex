@@ -4,7 +4,6 @@ import { config } from "../config/env.js";
 
 const responseHeaders = [
   "content-type",
-  "content-length",
   "content-disposition",
   "location",
   "x-content-type-options",

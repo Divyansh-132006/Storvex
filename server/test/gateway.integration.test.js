@@ -140,6 +140,21 @@ test("gateway proxies distributed files while preserving legacy GridFS access", 
   const shareBody = await shareResponse.json();
   assert.equal(shareResponse.status, 201, JSON.stringify(shareBody));
   assert.equal(shareResponse.headers.get("location"), shareBody.url);
+  const shareToken = new URL(shareBody.url).pathname.split("/").pop();
+  const shareInfoResponse = await fetch(
+    `${gatewayUrl}/api/share/${shareToken}/info`,
+  );
+  const shareInfo = await shareInfoResponse.json();
+  assert.equal(shareInfoResponse.status, 200, JSON.stringify(shareInfo));
+  assert.equal(shareInfo.fileName, "distributed-test.bin");
+  const unavailableResponse = await fetch(
+    `${gatewayUrl}/api/share/${"A".repeat(43)}/info`,
+  );
+  assert.equal(unavailableResponse.status, 404);
+  assert.deepEqual(await unavailableResponse.json(), {
+    success: false,
+    message: "Link not available",
+  });
 
   const directHeaders = headersFor(token);
   delete directHeaders["X-Internal-Service-Token"];

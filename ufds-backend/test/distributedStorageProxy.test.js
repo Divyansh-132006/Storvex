@@ -107,6 +107,22 @@ test("forwards the authenticated multipart upload stream and relays the response
   );
 });
 
+test("does not forward a stale content length when streaming an upstream response", async () => {
+  const body = JSON.stringify({ success: false, message: "Link not available" });
+  const upstreamResponse = new Response(body, {
+    headers: {
+      "content-type": "application/json",
+      "content-length": String(body.length - 1),
+    },
+  });
+  const response = new MockResponse();
+
+  await proxy.sendResponse(upstreamResponse, response);
+
+  assert.equal(response.headers.has("content-length"), false);
+  assert.deepEqual(Buffer.concat(response.chunks), Buffer.from(body));
+});
+
 test("proxies public shares with the internal credential but no user JWT", async () => {
   const request = Readable.from([]);
   request.method = "POST";
