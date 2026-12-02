@@ -1,6 +1,17 @@
-# UFDS Authentication Module
+# UFDS / Storvex
 
-Universal File Distribution System (UFDS) authentication is a monorepo with an Express/MongoDB API and a Vite/React client.
+Universal File Distribution System (UFDS) is a React and Node.js application
+for account management, file sharing, and encrypted distributed file storage.
+
+The deployed architecture has three services: `ufds-frontend/` is the browser
+app, `ufds-backend/` is the public API/authentication gateway, and `server/`
+is the encrypted 4+1 storage service. The root `client/` directory is a
+separate standalone client implementation and is not the frontend referenced
+by `render.yaml`.
+
+See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the application
+architecture, end-to-end workflows, server responsibilities, SHA-256 and
+ChaCha20-Poly1305 roles, erasure coding, APIs, and security boundaries.
 
 ## Prerequisites
 
@@ -8,7 +19,13 @@ Universal File Distribution System (UFDS) authentication is a monorepo with an E
 - MongoDB (local or MongoDB Atlas)
 - A Google OAuth 2.0 Web application client ID
 
-## Setup
+## Standalone setup (`client/` + `server/`)
+
+The commands in this section run the separate root `client/` and `server/`
+implementation. They are useful for standalone development; they are not the
+three-service deployment declared in `render.yaml`. For the deployed
+frontend/gateway/storage arrangement, see
+[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
 ### 1. Server
 
@@ -367,7 +384,12 @@ version, random file salt, encrypted metadata, ciphertext SHA-256, and random
 storage key. The encrypted blob contains only ciphertext and authentication
 tags. It contains no plaintext name or file content. See [SECURITY.md](./SECURITY.md).
 
-## Deployment
+## Standalone deployment (`client/` + `server/`)
+
+These deployment notes are for the standalone root client/server pair. The
+current Render configuration instead deploys `ufds-frontend/`,
+`ufds-backend/`, and `server/`; see
+[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for that topology.
 
 ### Render (backend)
 

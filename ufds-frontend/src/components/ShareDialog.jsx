@@ -65,7 +65,12 @@ function ShareDialog({ file, onClose }) {
       if (!response.ok || !data.success) {
         throw new Error(data.message || "Unable to create link.");
       }
-      setCreatedUrl(data.url);
+      const shareUrl = new URL(data.url, window.location.origin);
+      const sharePath = /^\/s\/([A-Za-z0-9_-]{43})\/?$/.exec(shareUrl.pathname);
+      if (!sharePath) {
+        throw new Error("The server did not return a valid share link.");
+      }
+      setCreatedUrl(`${window.location.origin}/s/${sharePath[1]}`);
       setPassword("");
       setMaxDownloads("");
       await loadShares();
